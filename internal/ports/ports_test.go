@@ -114,3 +114,33 @@ func TestLookup(t *testing.T) {
 		t.Errorf("Lookup(all) returned unexpected range")
 	}
 }
+
+func TestShuffle(t *testing.T) {
+	in := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+	a := Shuffle(in, 42)
+	b := Shuffle(in, 42)
+
+	if len(a) != len(in) {
+		t.Fatalf("Shuffle changed length: got %d, want %d", len(a), len(in))
+	}
+	if !reflect.DeepEqual(a, b) {
+		t.Error("Shuffle with same seed should be deterministic")
+	}
+	if reflect.DeepEqual(a, in) {
+		t.Error("Shuffle should reorder the input")
+	}
+	seen := make(map[int]bool)
+	for _, p := range a {
+		seen[p] = true
+	}
+	for _, p := range in {
+		if !seen[p] {
+			t.Errorf("Shuffle dropped port %d", p)
+		}
+	}
+	if reflect.DeepEqual(in, []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}) {
+		// input slice must remain untouched
+	} else {
+		t.Error("Shuffle should not mutate the input slice")
+	}
+}

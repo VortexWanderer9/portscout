@@ -4,6 +4,7 @@ package ports
 import (
 	"errors"
 	"fmt"
+	"math/rand"
 	"sort"
 	"strconv"
 	"strings"
@@ -180,6 +181,16 @@ func Exclude(included, excluded []int) []int {
 			out = append(out, p)
 		}
 	}
+	return out
+}
+
+// Shuffle returns a copy of ports in randomized order using seed.
+// A deterministic seed produces a reproducible order, which is useful
+// for testing. Pass a time-based seed for a fresh shuffle each run.
+func Shuffle(ports []int, seed int64) []int {
+	out := append([]int(nil), ports...)
+	r := rand.New(rand.NewSource(seed))
+	r.Shuffle(len(out), func(i, j int) { out[i], out[j] = out[j], out[i] })
 	return out
 }
 
