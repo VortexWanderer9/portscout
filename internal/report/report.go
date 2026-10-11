@@ -66,11 +66,13 @@ func CSV(w io.Writer, open []scanner.Result) error {
 
 // Table writes a human-readable table.
 func Table(w io.Writer, s Summary) error {
-	fmt.Fprintf(w, "Scan report for %s\n", s.Host)
+	if _, err := fmt.Fprintf(w, "Scan report for %s\n", s.Host); err != nil {
+		return err
+	}
 
 	if len(s.Open) == 0 {
-		fmt.Fprintf(w, "No open ports found (%d scanned in %s)\n", s.Scanned, s.Duration.Round(time.Millisecond))
-		return nil
+		_, err := fmt.Fprintf(w, "No open ports found (%d scanned in %s)\n", s.Scanned, s.Duration.Round(time.Millisecond))
+		return err
 	}
 
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
@@ -86,6 +88,6 @@ func Table(w io.Writer, s Summary) error {
 		return err
 	}
 
-	fmt.Fprintf(w, "\n%d open, %d scanned in %s\n", len(s.Open), s.Scanned, s.Duration.Round(time.Millisecond))
-	return nil
+	_, err := fmt.Fprintf(w, "\n%d open, %d scanned in %s\n", len(s.Open), s.Scanned, s.Duration.Round(time.Millisecond))
+	return err
 }

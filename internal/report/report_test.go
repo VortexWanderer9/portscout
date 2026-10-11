@@ -3,6 +3,7 @@ package report
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -44,6 +45,28 @@ func TestTableNoResults(t *testing.T) {
 	if !strings.Contains(buf.String(), "No open ports found") {
 		t.Errorf("unexpected output: %s", buf.String())
 	}
+}
+
+func TestTablePropagatesWriterErrors(t *testing.T) {
+	writerErr := errors.New("write failed")
+	s := sample()
+
+	if err := Table(errorWriter{err: writerErr}, s); !errors.Is(err, writerErr) {
+		t.Errorf("Table() error = %v, want %v", err, writerErr)
+	}
+
+	s.Open = nil
+	if err := Table(errorWriter{err: writerErr}, s); !errors.Is(err, writerErr) {
+		t.Errorf("Table() with no results error = %v, want %v", err, writerErr)
+	}
+}
+
+type errorWriter struct {
+	err error
+}
+
+func (w errorWriter) Write([]byte) (int, error) {
+	return 0, w.err
 }
 
 func TestJSON(t *testing.T) {
