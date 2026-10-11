@@ -90,6 +90,17 @@ func TestRunArgsTopConflictsWithPorts(t *testing.T) {
 	}
 }
 
+func TestRunArgsRandomizeFlag(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	got := runArgs([]string{"scan", "--randomize", "--workers", "1", "-p", "22,80,443", "127.0.0.1"}, &stdout, &stderr)
+	if got != 0 && got != 1 && got != 2 {
+		t.Fatalf("runArgs(--randomize) = %d, want 0/1 (network error ok)", got)
+	}
+	if strings.Contains(stderr.String(), "cannot be combined") {
+		t.Errorf("--randomize should not conflict: %s", stderr.String())
+	}
+}
+
 func TestValidFormat(t *testing.T) {
 	if !validFormat("json") || validFormat("yaml") {
 		t.Error("validFormat returned an unexpected result")

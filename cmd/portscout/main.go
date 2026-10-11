@@ -73,6 +73,7 @@ func runArgs(args []string, stdout, stderr io.Writer) int {
 		asJSON        bool
 		asCSV         bool
 		quiet         bool
+		randomize     bool
 		showVersion   bool
 		help          bool
 	)
@@ -92,6 +93,7 @@ func runArgs(args []string, stdout, stderr io.Writer) int {
 	fs.BoolVar(&asJSON, "json", false, "output results as JSON (legacy alias)")
 	fs.BoolVar(&asCSV, "csv", false, "output results as CSV (legacy alias)")
 	fs.BoolVar(&quiet, "quiet", false, "output only open port numbers (legacy alias)")
+	fs.BoolVar(&randomize, "randomize", false, "shuffle the port order before scanning")
 	fs.BoolVar(&showVersion, "version", false, "print version and exit")
 	fs.BoolVar(&showVersion, "v", false, "print version and exit")
 	fs.BoolVar(&help, "help", false, "print help and exit")
@@ -191,6 +193,10 @@ func runArgs(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, "error: --exclude removed every selected port")
 			return 2
 		}
+	}
+
+	if randomize && len(portList) > 1 {
+		portList = ports.Shuffle(portList, time.Now().UnixNano())
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
