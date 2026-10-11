@@ -13,9 +13,11 @@ import (
 
 func sample() Summary {
 	return Summary{
-		Host:     "example.test",
-		Scanned:  100,
-		Duration: 2 * time.Second,
+		Host:        "example.test",
+		Scanned:     100,
+		OpenCount:   1,
+		ClosedCount: 99,
+		Duration:    2 * time.Second,
 		Open: []scanner.Result{
 			{Port: 22, Open: true, Service: "ssh", Banner: "SSH-2.0-OpenSSH", Latency: 3 * time.Millisecond},
 		},
@@ -80,6 +82,9 @@ func TestJSON(t *testing.T) {
 	}
 	if got.Host != "example.test" || len(got.Open) != 1 || got.Open[0].Port != 22 {
 		t.Errorf("round trip mismatch: %+v", got)
+	}
+	if got.OpenCount != 1 || got.ClosedCount != 99 {
+		t.Errorf("open/closed counts: got open=%d closed=%d, want 1/99", got.OpenCount, got.ClosedCount)
 	}
 }
 

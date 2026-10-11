@@ -18,6 +18,8 @@ type Summary struct {
 	Hostname    string           `json:"hostname"`
 	Scanned     int              `json:"ports_scanned"`
 	Excluded    int              `json:"ports_excluded"`
+	OpenCount   int              `json:"ports_open"`
+	ClosedCount int              `json:"ports_closed"`
 	Duration    time.Duration    `json:"duration_ns"`
 	Workers     int              `json:"workers"`
 	Timeout     time.Duration    `json:"timeout_ns"`

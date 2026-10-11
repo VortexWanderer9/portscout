@@ -219,6 +219,8 @@ func runArgs(args []string, stdout, stderr io.Writer) int {
 		Hostname:    hostname,
 		Scanned:     len(portList),
 		Excluded:    excludedCount,
+		OpenCount:   len(open),
+		ClosedCount: len(portList) - len(open),
 		Duration:    time.Since(start),
 		Workers:     workers,
 		Timeout:     timeout,
