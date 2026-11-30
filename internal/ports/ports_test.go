@@ -115,6 +115,30 @@ func TestLookup(t *testing.T) {
 	}
 }
 
+func TestTopPorts(t *testing.T) {
+	got := TopPorts(3)
+	want := []int{80, 443, 22}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("TopPorts(3) = %v, want %v", got, want)
+	}
+	if got := TopPorts(0); len(got) != 0 {
+		t.Errorf("TopPorts(0) = %v, want empty", got)
+	}
+	if got := TopPorts(-1); len(got) != 0 {
+		t.Errorf("TopPorts(-1) = %v, want empty", got)
+	}
+	if got := TopPorts(1000); len(got) != len(topPorts) {
+		t.Errorf("TopPorts(1000) len = %d, want %d", len(got), len(topPorts))
+	}
+
+	// The result must be a copy so callers cannot mutate the preset order.
+	got = TopPorts(len(topPorts))
+	got[0] = 9999
+	if TopPorts(1)[0] != 80 {
+		t.Error("TopPorts returned a slice aliasing the internal list")
+	}
+}
+
 func TestShuffle(t *testing.T) {
 	in := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
 	a := Shuffle(in, 42)

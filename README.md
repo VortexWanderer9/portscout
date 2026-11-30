@@ -38,16 +38,20 @@ make build
 
 ```
 portscout scan [flags] <host>
+portscout presets            # list preset names
+portscout list-presets       # list presets with port counts and descriptions
 portscout version
 
-  --ports string       ports to scan; -p also works (default "1-1024")
-  --exclude string     ports or ranges to skip
+  --ports string       ports, ranges, or presets; -p also works (default "1-1024")
+  --top int            scan the N most common ports (cannot be combined with --ports)
+  --exclude string     ports, ranges, or presets to skip
   --timeout duration   timeout per connection; -t also works (default 800ms)
   --workers int        concurrent workers; -w also works (default 200)
   --banners            grab service banners; -b also works
+  --randomize          shuffle the port order before scanning
   --format string      table, json, csv, or ports (default "table")
   --network string     tcp, tcp4, or tcp6 (default "tcp")
-  --output path         write results to a file
+  --output path        write results to a file
   --help               print help; -h also works
 ```
 
@@ -55,7 +59,8 @@ The timeout passed to `--timeout` must be greater than zero. Use Go duration syn
 such as `500ms` or `2s`.
 
 The legacy form, `portscout [flags] <host>`, is still supported. The old
-`-json`, `-csv`, and `-quiet` flags remain available as compatibility aliases.
+`-json`, `-csv`, and `-quiet` flags remain available as compatibility aliases
+for `--format json`, `--format csv`, and `--format ports`.
 
 ### Examples
 
