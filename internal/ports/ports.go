@@ -78,6 +78,28 @@ func Lookup(name string) ([]int, bool) {
 	return nil, false
 }
 
+// topPorts lists the most frequently scanned TCP ports in approximate
+// popularity order. It backs the --top flag, which is distinct from the
+// (ascending) common preset.
+var topPorts = []int{
+	80, 443, 22, 21, 25, 23, 53, 3389, 110, 445,
+	139, 143, 993, 135, 3306, 8080, 1723, 111, 995, 587,
+	5900, 8888, 8081, 8443, 5432, 6379, 27017, 1433, 1521, 9200,
+}
+
+// TopPorts returns the n most commonly scanned ports in popularity order.
+// If n is negative it returns an empty list; if n exceeds the number of
+// known top ports, every top port is returned.
+func TopPorts(n int) []int {
+	if n < 0 {
+		n = 0
+	}
+	if n > len(topPorts) {
+		n = len(topPorts)
+	}
+	return append([]int(nil), topPorts[:n]...)
+}
+
 // Parse turns a comma-separated list of ports and ranges into a sorted,
 // de-duplicated slice of port numbers.
 func Parse(spec string) ([]int, error) {
@@ -91,62 +113,8 @@ func Parse(spec string) ([]int, error) {
 		if part == "" {
 			return nil, errors.New("empty entry in port specification")
 		}
-		if strings.EqualFold(part, "all") {
-			for p := minPort; p <= maxPort; p++ {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "web") {
-			for _, p := range webPorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "database") {
-			for _, p := range databasePorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "mail") {
-			for _, p := range mailPorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "remote") {
-			for _, p := range remotePorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "dns") {
-			for _, p := range dnsPorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "admin") {
-			for _, p := range adminPorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "internal") {
-			for _, p := range internalPorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "kubernetes") {
-			for _, p := range kubernetesPorts {
-				seen[p] = struct{}{}
-			}
-			continue
-		}
-		if strings.EqualFold(part, "common") {
-			for _, p := range commonPorts {
+		if preset, ok := Lookup(part); ok {
+			for _, p := range preset {
 				seen[p] = struct{}{}
 			}
 			continue

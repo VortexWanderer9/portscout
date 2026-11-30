@@ -167,12 +167,12 @@ func runArgs(args []string, stdout, stderr io.Writer) int {
 	var portList []int
 	var err error
 	if top > 0 {
-		common, _ := ports.Lookup("common")
-		if top > len(common) {
-			fmt.Fprintf(stderr, "error: --top cannot exceed %d common ports\n", len(common))
+		topSet := ports.TopPorts(top)
+		if len(topSet) < top {
+			fmt.Fprintf(stderr, "error: --top cannot exceed %d common ports\n", len(topSet))
 			return 2
 		}
-		portList = common[:top]
+		portList = topSet
 	} else {
 		portList, err = ports.Parse(portSpec)
 		if err != nil {
