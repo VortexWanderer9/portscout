@@ -1,4 +1,5 @@
-// Package report renders scan results as a table or JSON.
+// Package report renders scan results as a human-readable table, indented
+// JSON, CSV, or a plain list of open port numbers.
 package report
 
 import (

@@ -10,7 +10,9 @@ A fast, dependency-free TCP port scanner written in Go. It uses a worker pool fo
 ## Features
 
 - Concurrent scanning with a configurable worker pool
-- Flexible port specs: `22`, `22,80,443`, `1-1024`, `all`, `web`, `database`, `mail`, `remote`, or a mix; presets can be combined with explicit ports
+- Flexible port specs: `22`, `22,80,443`, `1-1024`, or a mix; presets can be combined with explicit ports
+- Named presets: `all`, `admin`, `common`, `database`, `dns`, `internal`, `kubernetes`, `mail`, `remote`, `web`
+- `--top N` scans the N most common ports; `--exclude` skips ports or presets
 - Optional banner grabbing (SSH, SMTP, FTP, etc.)
 - Well-known service name detection, including LDAP, Docker, Kubernetes, and Memcached
 - Table, JSON, CSV, or port-only output
