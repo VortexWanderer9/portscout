@@ -116,10 +116,22 @@ internal/report/      table and JSON output
 make test    # run tests with the race detector
 make vet     # go vet
 make check   # run tests and static checks
+make security # check Go code for known vulnerabilities
 make coverage # print test coverage by function
 make fmt     # gofmt
 make build   # build to ./bin/portscout
 ```
+
+Security checks also run in GitHub Actions on pushes and pull requests, with a
+weekly vulnerability scan. To run the vulnerability check locally on any
+supported operating system with Go installed, run:
+
+```sh
+go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+```
+
+CI tests and builds on Linux, macOS, and Windows. Cloning the repository does
+not execute code or install hooks automatically.
 
 ## License
 
